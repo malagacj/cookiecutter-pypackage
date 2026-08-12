@@ -12,9 +12,19 @@ dependencies = []
 [project.scripts]
 {{ cookiecutter.pkg_name }} = "{{ cookiecutter.pkg_name }}:main"
 
-[project.optional-dependencies]
-dev = ["build", "black", "flake8", "pylint", "pytest", "pytest-cov"]
+[tool.uv]
+default-groups = ["dev"]
+{%- if not cookiecutter.is_library %}
+package = false
+{%- endif %}
+
+[dependency-groups]
+test = ["pytest", "pytest-cov"]
+lint = ["ruff", "mypy"]
 sec = ["bandit", "safety", "pip-audit"]
+dev = [{ include-group = "test"}, { include-group = "lint"}]
+
+{%- if cookiecutter.is_library %}
 
 [build-system]
 requires = ["hatchling", "hatch-vcs"]
@@ -22,9 +32,38 @@ build-backend = "hatchling.build"
 
 [tool.hatch.version]
 source = "vcs"
+{%- endif %}
 
-[tool.black]
-line-length = 79
+[tool.ruff]
+line-length = 100
+target-version = 'py312'
+include = ["*.py", "*.pyi"]
+exclude = [
+    ".eggs",
+    ".git",
+    ".hg",
+    ".mypy_cache",
+    ".tox",
+    ".venv",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "__pycache",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "D"] # Add rule sets you want
+ignore = ["E203", "D203", "D213"]
+
+[tool.ruff.lint.per-files-ignores]
+"**/__init__.py" = ["F401"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true # Format code examples in docstrings
+docstring-code-line-length = 100
 
 [tool.pytest.ini_options]
 addopts ="--cov=src --cov-report=html"

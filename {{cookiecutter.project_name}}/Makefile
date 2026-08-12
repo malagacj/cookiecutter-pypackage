@@ -10,6 +10,7 @@ SHELL := /bin/bash
 VENV_DIR = .venv
 PYTHON_VERSION = python{{ cookiecutter.python_version.split('.')[:2] | join('.') }}
 BIN = $(VENV_DIR)/bin
+USE_UV={% if cookiecutter.use_uv %}true{% else %}false{%endif%}
 
 LINT_DIRECTORIES = ./{src,tests}
 
@@ -27,19 +28,32 @@ all: venv install
 # Create a virtual environment 
 venv:
 	@echo "🔹 Creating virtual environment in $(VENV_DIR)..."
-	$(PYTHON_VERSION) -m venv $(VENV_DIR)
-	$(BIN)/pip install --upgrade pip
+	@if $(USE_UV); then \
+	    uv venv; \
+	else \
+	    $(PYTHON_VERSION) -m venv $(VENV_DIR) \
+	    && $(BIN)/pip install --upgrade pip; \
+	fi
 	@echo "✅ Virtual environment created."
 
 # Install dependencies
 install: venv
 	@echo "🔹 Installing dependencies..."
-	$(BIN)/pip install -e .
+	@if $(USE_UV); then \
+	    uv sync --no-dev; \
+	else \
+	    $(BIN)/pip install -e .; \
+	fi
 	@echo "✅ Dependencies installed."
 
 install_dev: venv install
 	@echo "🔹 Installing dev dependencies..."
-	$(BIN)/pip install -e '.[dev]'
+	@if $(USE_UV); then \
+	    uv sync --group dev; \
+	else \
+	    $(BIN)/pip install --group dev; \
+	fi
+	#$(BIN)/pip install -e '.[dev]';
 	@echo "✅ Dev dependencies installed."
 
 
@@ -59,25 +73,22 @@ build: install
 # ==========================
 
 # Run tests with pytest
-test: install_dev
+test:
 	@echo "🔹 Running tests..."
 	$(BIN)/pytest
 	@echo "✅ Tests completed."
 
-# Format code with Black
-format: install_dev
-	@echo "🔹 Formatting code..."
-	$(BIN)/black $(LINT_DIRECTORIES)
-	@echo "✅ Code formatted."
+# Format with Ruff
+format:
+	@echo "🔹 Formatting the code with ruff..."
+	$(BIN)/ruff check --no-cache pyproject.toml $(LINT_DIRECTORIES) --fix
+	@echo "✅ Formatting with ruff completed."
 
-# Lint with Flake8 & Pylint
-lint: install_dev
-	@echo "🔹 Linting the code with flake8..."
-	$(BIN)/flake8 $(LINT_DIRECTORIES)
-	@echo "✅ Linting with flake8 completed."
-	@echo "🔹 Linting the code with pylint..."
-	$(BIN)/pylint $(LINT_DIRECTORIES)
-	@echo "✅ Linting with pylint completed."
+# Lint with Ruff
+lint:
+	@echo "🔹 Linting the code with ruff..."
+	$(BIN)/ruff check --no-cache pyproject.toml $(LINT_DIRECTORIES)
+	@echo "✅ Linting with ruff completed."
 
 
 # ==========================

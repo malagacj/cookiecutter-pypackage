@@ -13,10 +13,11 @@ if not os.path.exists(".git"):
     subprocess.run(["git", "init"], check=True)
 
 # Create uv virtual environment
-subprocess.run(["uv", "venv"], check=True)
+#subprocess.run(["make", "venv"], check=True)
 
 # Install dependencies if pyproject.toml exists
 #if os.path.exists("pyproject.toml"):
 #    subprocess.run(["uv", "pip", "install", "."], check=True)
+subprocess.run(["make", "install"], check=True)
 
-print(f"✅ Git, Python {python_version} (via pyenv), and uv virtual environment initialized!")
+#print(f"✅ Git, Python {python_version} (via pyenv), and uv virtual environment initialized!")

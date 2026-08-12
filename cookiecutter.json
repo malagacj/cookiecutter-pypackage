@@ -2,7 +2,9 @@
     "project_name": "myproject",
     "project_slug": "{{ cookiecutter.project_name|lower|replace(' ', '-') }}",
     "pkg_name": "{{ cookiecutter.project_slug|replace('-', '') }}",
-    "python_version": "3.10.16",
+    "use_uv": false,
+    "is_library": false,
+    "python_version": "3.12.11",
     "author_name": "Default User",
     "author_email": "default@example.com"
 }
