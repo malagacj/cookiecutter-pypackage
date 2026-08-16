@@ -11,6 +11,10 @@ dev_mode = {{ cookiecutter.dev_mode }}
 python_version = "{{ cookiecutter.python_version }}"
 raw_path = Path(r"{{ cookiecutter._template }}")
 
+print(f"use_uv: {use_uv}")
+print(f"dev_mode: {dev_mode}")
+print(f"python_version: {python_version}")
+print(f"raw_path: {raw_path}")
 
 if not use_uv:
     template_path = raw_path if raw_path.is_absolute() else Path.home() / raw_path
