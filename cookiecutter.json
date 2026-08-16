@@ -4,6 +4,7 @@
     "pkg_name": "{{ cookiecutter.project_slug|replace('-', '') }}",
     "use_uv": false,
     "is_library": false,
+    "dev_mode": false,
     "python_version": "3.12.11",
     "author_name": "Default User",
     "author_email": "default@example.com"

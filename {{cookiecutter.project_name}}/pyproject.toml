@@ -22,7 +22,7 @@ package = false
 test = ["pytest", "pytest-cov"]
 lint = ["ruff", "mypy"]
 sec = ["bandit", "safety", "pip-audit"]
-dev = [{ include-group = "test"}, { include-group = "lint"}]
+dev = [{ include-group = "test"}, { include-group = "lint"}, "pre-commit"]
 
 {%- if cookiecutter.is_library %}
 
@@ -56,7 +56,7 @@ exclude = [
 select = ["E", "F", "W", "I", "D"] # Add rule sets you want
 ignore = ["E203", "D203", "D213"]
 
-[tool.ruff.lint.per-files-ignores]
+[tool.ruff.lint.per-file-ignores]
 "**/__init__.py" = ["F401"]
 
 [tool.ruff.format]

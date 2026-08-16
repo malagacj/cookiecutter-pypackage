@@ -25,7 +25,7 @@ LINT_DIRECTORIES = ./{src,tests}
 # Default target: setup everything
 all: venv install
 
-# Create a virtual environment 
+# Create a virtual environment
 venv:
 	@echo "🔹 Creating virtual environment in $(VENV_DIR)..."
 	@if $(USE_UV); then \
@@ -37,7 +37,7 @@ venv:
 	@echo "✅ Virtual environment created."
 
 # Install dependencies
-install: venv
+install:
 	@echo "🔹 Installing dependencies..."
 	@if $(USE_UV); then \
 	    uv sync --no-dev; \
@@ -46,15 +46,24 @@ install: venv
 	fi
 	@echo "✅ Dependencies installed."
 
-install_dev: venv install
+install_dev:
 	@echo "🔹 Installing dev dependencies..."
 	@if $(USE_UV); then \
 	    uv sync --group dev; \
 	else \
-	    $(BIN)/pip install --group dev; \
+	    $(BIN)/pip install -r requirements-dev.txt; \
 	fi
-	#$(BIN)/pip install -e '.[dev]';
 	@echo "✅ Dev dependencies installed."
+
+# Set up
+setup_dev:
+	@echo "🔹 Setting up dev environment..."
+	@if $(USE_UV); then \
+	    uv run pre-commit install; \
+	else \
+	    $(BIN)/pre-commit install; \
+	fi
+	@echo "✅ Finished setting up dev environment."
 
 
 # ==========================
